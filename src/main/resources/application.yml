@@ -39,6 +39,8 @@ ansimheung:
     center-lat: 37.3408
     center-lng: 126.7430
     radius-m: 500
+    gate-lat: 37.340888          # 경로 목적지 = 정문 (정왕중과 마주 보는 남서쪽 면의 서쪽 끝, 현장 확인 11/24)
+    gate-lng: 126.742130         # → 서버가 가장 가까운 그래프 노드를 목적지로 씀 (#13)
   merge:
     radius-m: 20                 # P-01 중복 묶기 반경
   risk:
@@ -60,12 +62,15 @@ ansimheung:
     snap-max-m: 50               # C-10
     walk-m-per-min: 60           # C-11 어린이 보행 속도
   marker:
-    high-threshold: 3.0          # C-08 (시드 30건 후 상위 30% 기준으로 재조정)
+    high-threshold: 3.5          # C-08 시드 30곳 점수 상위 30%(9곳) 경계 — 3.28 < 3.5 ≤ 3.51 (#15에서 재조정)
   hazard:
     resolved-hide-days: 30       # P-11
   upload:
     dir: uploads                 # git 제외 폴더
     max-long-side-px: 1280       # P-04
+    auto-approve: false          # P-08 승인 전 비공개 (사진 승인 화면은 범위 제외 #28 → 시연 local 만 true)
   paging:
     default-size: 20             # C-14
     max-size: 100
+  seed:
+    enabled: false               # 시연용 시드(#15). local 프로필에서만 켬 → application-local.yml

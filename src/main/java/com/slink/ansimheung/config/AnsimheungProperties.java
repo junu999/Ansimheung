@@ -18,11 +18,13 @@ public record AnsimheungProperties(
         Marker marker,
         Hazard hazard,
         Upload upload,
-        Paging paging
+        Paging paging,
+        Seed seed
 ) {
 
-    /** P-05 시범 지역 */
-    public record Area(String schoolName, String schoolAddress, double centerLat, double centerLng, double radiusM) {
+    /** P-05 시범 지역. gate = 경로 목적지(정문) 좌표 */
+    public record Area(String schoolName, String schoolAddress, double centerLat, double centerLng, double radiusM,
+                       double gateLat, double gateLng) {
     }
 
     /** P-01 중복 묶기 */
@@ -60,10 +62,15 @@ public record AnsimheungProperties(
     }
 
     /** P-04 (파일 크기 5MB 는 spring.servlet.multipart) */
-    public record Upload(String dir, int maxLongSidePx) {
+    /** autoApprove: 올린 사진을 바로 공개 (P-08 기본은 false = 관리자 승인 전 비공개, 시연 local 만 true) */
+    public record Upload(String dir, int maxLongSidePx, boolean autoApprove) {
     }
 
     /** C-14 */
     public record Paging(int defaultSize, int maxSize) {
+    }
+
+    /** 시연용 시드 (#15). enabled 는 application-local.yml 에서만 켠다. 비밀번호도 local 에만 둠 */
+    public record Seed(boolean enabled, String adminPassword, String parentPassword) {
     }
 }
