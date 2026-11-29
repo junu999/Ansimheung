@@ -68,8 +68,13 @@ class NotificationApiTest {
     }
 
     private void changeStatus(HazardStatus next) throws Exception {
+        changeStatus(next, null);
+    }
+
+    private void changeStatus(HazardStatus next, String memo) throws Exception {
+        String body = memo == null ? "{\"status\": \"" + next + "\"}" : "{\"status\": \"" + next + "\", \"memo\": \"" + memo + "\"}";
         mockMvc.perform(patch("/api/admin/hazards/" + hazard.getId() + "/status").with(user(admin)).with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\": \"" + next + "\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk());
         em.flush();
     }
@@ -104,6 +109,20 @@ class NotificationApiTest {
                 .andExpect(jsonPath("$.items[0].message").value("제보하신 지점이 '개선완료'로 바뀌었어요"))
                 .andExpect(jsonPath("$.items[1].message").value("제보하신 지점이 '확인중'으로 바뀌었어요"));
         assertThat(NotificationService.message(HazardStatus.REJECTED)).isEqualTo("제보하신 지점이 '반려'로 바뀌었어요");
+    }
+
+    @Test
+    void 관리자_메모가_있으면_알림에_처리결과로_붙고_200자를_넘으면_자른다() throws Exception {
+        changeStatus(HazardStatus.CHECKING, "  현장 확인하러 갈게요  ");
+        mockMvc.perform(get("/api/me/notifications").with(user(reporter)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].message").value("제보하신 지점이 '확인중'으로 바뀌었어요. 처리결과: 현장 확인하러 갈게요"));
+
+        String longMemo = "가".repeat(200);
+        String message = NotificationService.message(HazardStatus.RESOLVED, longMemo);
+        assertThat(message).hasSize(Notification.MESSAGE_MAX_LENGTH).startsWith("제보하신 지점이 '개선완료'로 바뀌었어요. 처리결과: 가").endsWith("…");
+        changeStatus(HazardStatus.RESOLVED, longMemo);   // DB 칸(VARCHAR 200)을 넘지 않아 저장 성공
+        assertThat(NotificationService.message(HazardStatus.REJECTED, " ")).isEqualTo("제보하신 지점이 '반려'로 바뀌었어요");
     }
 
     @Test

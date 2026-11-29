@@ -33,6 +33,9 @@ public class Notification {
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
+    /** V1 스키마 notifications.message VARCHAR(200) */
+    public static final int MESSAGE_MAX_LENGTH = 200;
+
     protected Notification() {
     }
 
