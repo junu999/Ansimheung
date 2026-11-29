@@ -59,6 +59,14 @@ test('상세에 사진·이력·위험도·안전신문고를 표시하고 작�
   assert.match(html, /href="https:\/\/www\.safetyreport\.go\.kr\/" target="_blank" rel="noopener noreferrer"/);
 });
 
+test('내가 제보한 지점은 공감 버튼을 끄고 안내한다', async () => {
+  const loading = click('open-report', '12');
+  respond('12', { ...detail(12, '내 제보'), myReported: true, empathyCount: 2 }); await loading;
+  const html = node('#panel').innerHTML;
+  assert.match(html, /data-action="like-report"[^>]*disabled[^>]*>[\s\S]*?내 제보 · 공감 2/);
+  assert.ok(!html.includes('저도 공감해요'));
+});
+
 test('상세 화면 갱신은 목록 대신 같은 상세를 다시 조회한다', async () => {
   const before = listUrls.length, refresh = click('retry-reports');
   respond('12', detail(12, '갱신한 상세')); await refresh;

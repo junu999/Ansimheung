@@ -29,10 +29,11 @@ public class NotificationService {
     /**
      * 관리자 상태 변경 직후 같은 트랜잭션에서 호출 ({@code AdminService.changeStatus}).
      * 받는 사람 = 삭제 안 된 제보의 작성자 (DB 제약상 1인 1제보지만 중복 제거). 작성자 없는 제보(탈퇴·시드)는 건너뜀.
+     * 관리자 메모가 있으면 문구 뒤에 처리결과로 붙인다 (관리자 화면 "저장하면 제보자에게 처리결과 알림이 전달돼요").
      */
     @Transactional
-    public void notifyStatusChanged(Hazard hazard, HazardStatus next) {
-        String message = message(next);
+    public void notifyStatusChanged(Hazard hazard, HazardStatus next, String memo) {
+        String message = message(next, memo);
         reports.findByHazardIdAndDeletedFalseOrderByCreatedAtAsc(hazard.getId()).stream()
                 .map(Report::getUserId)
                 .filter(Objects::nonNull)
@@ -61,6 +62,19 @@ public class NotificationService {
     static String message(HazardStatus status) {
         String label = status.label();
         return "제보하신 지점이 '" + label + "'" + (needsEuro(label) ? "으로" : "로") + " 바뀌었어요";
+    }
+
+    /**
+     * 메모가 있으면 "… 바뀌었어요. 처리결과: {메모}". notifications.message 칸(VARCHAR 200)을 넘으면 메모 끝을 잘라 "…"를 붙인다
+     * (메모는 V-10 200자라 앞 문구와 합치면 넘을 수 있음).
+     */
+    static String message(HazardStatus status, String memo) {
+        String base = message(status);
+        if (memo == null || memo.isBlank()) {
+            return base;
+        }
+        String full = base + ". 처리결과: " + memo.strip();
+        return full.length() <= Notification.MESSAGE_MAX_LENGTH ? full : full.substring(0, Notification.MESSAGE_MAX_LENGTH - 1) + "…";
     }
 
     private static boolean needsEuro(String word) {

@@ -135,7 +135,7 @@ public class AdminService {
         HazardStatus before = h.changeStatus(next);
         histories.save(StatusHistory.of(h.getId(), before, next, adminId, blankToNull(memo)));
         riskService.refresh(h);
-        notificationService.notifyStatusChanged(h, next);
+        notificationService.notifyStatusChanged(h, next, memo);
         return new StatusChangeResponse(h.getId(), h.getStatus());
     }
 
