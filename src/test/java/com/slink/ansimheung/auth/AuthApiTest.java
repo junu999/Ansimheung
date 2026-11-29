@@ -100,7 +100,7 @@ class AuthApiTest {
     }
 
     @Test
-    void 한글이_섞여_BCrypt_72바이트를_넘는_비밀번호는_500이_아니라_400_V02() throws Exception {
+    void 한글이_섞여_BCrypt_72바이트를_넘는_비밀번호는_500이_아니라_400과_길이_안내() throws Exception {
         String longKorean = "abcd1234" + "가".repeat(20);   // 28자 = 8 + 60바이트 = 68바이트 → 통과
         String tooLong = "abcd1234" + "가".repeat(22);     // 30자 = 8 + 66바이트 = 74바이트 → 72 초과
         postJson("/api/auth/signup", signupBody(EMAIL, longKorean, "새이웃", true, true))
@@ -108,7 +108,7 @@ class AuthApiTest {
         postJson("/api/auth/signup", signupBody("other@ansimheung.test", tooLong, "새이웃", true, true))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION"))
-                .andExpect(jsonPath("$.fields.password").value("비밀번호는 영문과 숫자를 포함해 8자 이상이어야 해요"));
+                .andExpect(jsonPath("$.fields.password").value("비밀번호가 너무 길어요. 한글이 섞이면 더 짧게 써 주세요"));
     }
 
     @Test
