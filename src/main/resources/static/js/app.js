@@ -134,7 +134,7 @@ function toggleMyLocation(button){
     mapUI.showMe(pos,position.coords.accuracy);
     if(!myFirstFix)return;
     myFirstFix=false;mapUI.flyTo(pos);
-    if(state.view==='routes'&&inside){state.origin={...pos,name:'내 위치'};state.routes=[];state.routeError='';mapUI.clearRoutes();mapUI.selectionPoint(pos,'route');render();toast('내 위치를 출발지로 정했어요.');}
+    if(state.view==='routes'&&inside){resetRoutes();state.origin={...pos,name:'내 위치'};mapUI.selectionPoint(pos,'route');render();toast('내 위치를 출발지로 정했어요.');}
     else if(!inside)toast(`내 위치를 표시하고 있어요. 시범지역(${config.school.radius}m) 밖이라 경로 출발지로는 쓸 수 없어요.`);
     else toast('내 위치를 표시하고 있어요.');
   },()=>{stopMyLocation(button);toast('위치 권한이 없거나 위치를 확인할 수 없어요. 지도에서 직접 선택할 수 있어요.',true);},{enableHighAccuracy:true,timeout:15000,maximumAge:5000});
